@@ -37,9 +37,19 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
+origins = [
+    "http://localhost:5173", # Pentru când testezi pe laptop
+    "http://localhost:3000",
+    "https://medgest-medic.vercel.app", # Noul tău site de pe Vercel
+    "*" # (Opțional) Permite orice conexiune - util pentru aplicația de mobil
+]
+
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"], # Permitem doar site-ului nostru de React
+    allow_origins=origins, # Permitem doar site-ului nostru de React
     allow_credentials=True,
     allow_methods=["*"], # Permitem toate metodele (GET, POST, PUT etc.)
     allow_headers=["*"],

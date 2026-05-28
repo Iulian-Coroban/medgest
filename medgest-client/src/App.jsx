@@ -4,7 +4,7 @@ import axios from 'axios';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 const api = axios.create({
-  baseURL: 'http://localhost:8000'
+  baseURL: 'https://medgest-backend.onrender.com'
 });
 
 // Funcție utilitară pentru a obține automat header-ul de autentificare
