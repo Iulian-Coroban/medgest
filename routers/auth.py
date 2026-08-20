@@ -67,25 +67,24 @@ def inregistrare_medic(date_intrare: MedicRegister, db: Session = Depends(get_se
 # =================================================================
 @router.post("/inregistrare/pacient", response_model=UtilizatorResponse, status_code=status.HTTP_201_CREATED)
 def inregistrare_pacient(
-    date_intrare: PacientRegister, 
-    id_medic_asociat: int,
+    date_intrare: PacientRegister,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_session)
+    db: Session = Depends(get_session),
+    medic_curent: Utilizator = Depends(get_utilizator_curent)
 ):
-    # Pasul 1: Verificăm dacă email-ul pacientului este deja folosit
+    # Pasul 1: Ne asigurăm că doar un cont de tip MEDIC poate înregistra pacienți
+    if medic_curent.rol != "MEDIC":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doar conturile de tip MEDIC pot înregistra pacienți."
+        )
+
+    # Pasul 2: Verificăm dacă email-ul pacientului este deja folosit
     utilizator_existent = db.exec(select(Utilizator).where(Utilizator.email == date_intrare.email)).first()
     if utilizator_existent:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Acest email este deja alocat unui cont existent."
-        )
-        
-    # Pasul 2: Verificăm dacă medicul există
-    medic = db.get(Utilizator, id_medic_asociat)
-    if not medic or medic.rol != "MEDIC":
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Medicul specificat nu a fost găsit în sistem."
         )
 
     # Pasul 3: Generăm parola temporară alfanumerică
@@ -108,7 +107,7 @@ def inregistrare_pacient(
     # Pasul 5: Creăm profilul medical
     profil_pacient = ProfilPacient(
         id_utilizator=cont_pacient.id,
-        id_medic_asociat=id_medic_asociat,
+        id_medic_asociat=medic_curent.id,
         nume=date_intrare.nume,
         prenume=date_intrare.prenume,
         varsta=date_intrare.varsta,
