@@ -65,32 +65,38 @@ function PaginaLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 space-y-6">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold text-slate-800">MedGest</h2>
-          <p className="text-slate-500 mt-2">Conectați-vă la contul dumneavoastră</p>
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-16">
+      <Card className="w-full max-w-md border-slate-200 shadow-xl" style={{ '--card-spacing': '2rem' }}>
+        <CardHeader className="space-y-1.5 text-center">
+          <CardTitle className="text-2xl font-semibold text-slate-900">MedGest</CardTitle>
+          <p className="text-sm text-slate-500">Conectați-vă la contul dumneavoastră</p>
+        </CardHeader>
 
-        {eroare && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center">{eroare}</div>}
+        <CardContent className="space-y-6">
+          {eroare && (
+            <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-center text-sm text-destructive">
+              {eroare}
+            </div>
+          )}
 
-        <form className="space-y-4" onSubmit={gestioneazaAutentificarea}>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Adresă de Email</label>
-            <input type="email" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <form className="space-y-5" onSubmit={gestioneazaAutentificarea}>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Adresă de Email</Label>
+              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="parola">Parolă</Label>
+              <Input id="parola" type="password" required value={parola} onChange={(e) => setParola(e.target.value)} />
+            </div>
+            <Button type="submit" className="mt-2 w-full">Autentificare</Button>
+          </form>
+
+          <div className="border-t border-slate-100 pt-5 text-center text-sm">
+            <p className="mb-2 text-slate-500">Nu aveți un cont de medic creat?</p>
+            <Link to="/inregistrare" className="font-medium text-primary hover:underline">Creează un cont nou</Link>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Parolă</label>
-            <input type="password" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={parola} onChange={(e) => setParola(e.target.value)} />
-          </div>
-          <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors mt-4">Autentificare</button>
-        </form>
-
-        <div className="text-center pt-4 border-t border-slate-100">
-          <p className="text-sm text-slate-500 mb-2">Nu aveți un cont de medic creat?</p>
-          <Link to="/inregistrare" className="text-blue-600 font-semibold hover:text-blue-800">Creează un cont nou</Link>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
