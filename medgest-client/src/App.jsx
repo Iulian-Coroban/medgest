@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -135,39 +139,50 @@ const gestioneazaInregistrarea = async (e) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 py-10">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 space-y-6">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold text-slate-800">Creare Cont</h2>
-          <p className="text-slate-500 mt-2">Înregistrați-vă ca medic în sistem</p>
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-16">
+      <Card className="w-full max-w-md border-slate-200 shadow-xl" style={{ '--card-spacing': '2rem' }}>
+        <CardHeader className="space-y-1.5 text-center">
+          <CardTitle className="text-2xl font-semibold text-slate-900">Creare Cont</CardTitle>
+          <p className="text-sm text-slate-500">Înregistrați-vă ca medic în sistem</p>
+        </CardHeader>
 
-        {eroare && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center">{eroare}</div>}
-        {mesajSucces && <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm text-center border border-green-200">{mesajSucces}</div>}
+        <CardContent className="space-y-6">
+          {eroare && (
+            <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-center text-sm text-destructive">
+              {eroare}
+            </div>
+          )}
+          {mesajSucces && (
+            <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-center text-sm text-green-700">
+              {mesajSucces}
+            </div>
+          )}
 
-        <form className="space-y-4" onSubmit={gestioneazaInregistrarea}>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Adresă de Email</label>
-            <input type="email" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <form className="space-y-5" onSubmit={gestioneazaInregistrarea}>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Adresă de Email</Label>
+              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="telefon">Telefon</Label>
+              <Input id="telefon" type="tel" required minLength={10} maxLength={15} value={telefon} onChange={(e) => setTelefon(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="parola">Parolă</Label>
+              <Input id="parola" type="password" required value={parola} onChange={(e) => setParola(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="confirmaParola">Confirmare Parolă</Label>
+              <Input id="confirmaParola" type="password" required value={confirmaParola} onChange={(e) => setConfirmaParola(e.target.value)} />
+            </div>
+            <Button type="submit" className="mt-2 w-full">Înregistrare</Button>
+          </form>
+
+          <div className="border-t border-slate-100 pt-5 text-center text-sm">
+            <Link to="/" className="font-medium text-primary hover:underline">Întoarceți-vă la Autentificare</Link>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Telefon</label>
-            <input type="tel" required minLength={10} maxLength={15} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={telefon} onChange={(e) => setTelefon(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Parolă</label>
-            <input type="password" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={parola} onChange={(e) => setParola(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Confirmare Parolă</label>
-            <input type="password" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={confirmaParola} onChange={(e) => setConfirmaParola(e.target.value)} />
-          </div>
-          <button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg transition-colors">Înregistrare</button>
-        </form>
-        <div className="text-center pt-4 border-t border-slate-100">
-          <Link to="/" className="text-blue-600 font-semibold">Întoarceți-vă la Autentificare</Link>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
