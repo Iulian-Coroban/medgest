@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -403,36 +406,78 @@ const gestioneazaSalvareReminder = async (e) => {
           
           {/* --- ZONA 1: LISTĂ PACIENȚI --- */}
           {sectiuneActiva === 'pacienti' && (
-            <>
-              <div className="flex mb-6">
-                <input type="text" placeholder="Caută pacient..." className="w-96 px-4 py-2.5 border border-slate-300 rounded-lg outline-none shadow-sm" value={filtruCautare} onChange={(e) => setFiltruCautare(e.target.value)} />
-              </div>
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-sm uppercase tracking-wider">
-                      <th className="px-6 py-4 font-medium">Nume și Prenume</th>
-                      <th className="px-6 py-4 font-medium">Vârstă / Sex</th>
-                      <th className="px-6 py-4 font-medium">Boală Cronică</th>
-                      <th className="px-6 py-4 font-medium text-right">Acțiuni</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
+            <Card className="border-slate-200 shadow-sm">
+              <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
+                <div>
+                  <CardTitle className="text-lg font-semibold text-slate-900">Pacienții Mei</CardTitle>
+                  <p className="text-sm text-slate-500">{pacientiFiltrati.length} pacienți</p>
+                </div>
+                <Input
+                  type="text"
+                  placeholder="Caută pacient..."
+                  className="w-72"
+                  value={filtruCautare}
+                  onChange={(e) => setFiltruCautare(e.target.value)}
+                />
+              </CardHeader>
+              <CardContent className="px-0 pb-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="pl-(--card-spacing)">Pacient</TableHead>
+                      <TableHead>Vârstă / Sex</TableHead>
+                      <TableHead>Boală Cronică</TableHead>
+                      <TableHead className="pr-(--card-spacing) text-right">Acțiuni</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {pacientiFiltrati.map((pacient) => (
-                      <tr key={pacient.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-6 py-4 font-medium text-slate-800">{pacient.nume} {pacient.prenume}</td>
-                        <td className="px-6 py-4 text-slate-600">{pacient.varsta} ani / {pacient.sex}</td>
-                        <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-semibold ${pacient.boala_cronica === 'Niciuna' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>{pacient.boala_cronica}</span></td>
-                        <td className="px-6 py-4 text-right">
-                          <button onClick={() => navigare(`/pacient/${pacient.id}`)} className="text-blue-600 hover:text-blue-800 font-medium text-sm">Vezi Fișa &rarr;</button>
-                        </td>
-                      </tr>
+                      <TableRow key={pacient.id}>
+                        <TableCell className="pl-(--card-spacing)">
+                          <div className="flex items-center gap-3">
+                            <Avatar>
+                              <AvatarFallback>
+                                {`${pacient.nume?.[0] ?? ''}${pacient.prenume?.[0] ?? ''}`.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="font-medium text-slate-900">{pacient.nume} {pacient.prenume}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-slate-600">
+                          <div className="flex items-center gap-2">
+                            <span>{pacient.varsta} ani</span>
+                            <Badge variant="outline">{pacient.sex}</Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            className={
+                              pacient.boala_cronica === 'Niciuna'
+                                ? 'bg-green-100 text-green-700 hover:bg-green-100'
+                                : 'bg-amber-100 text-amber-700 hover:bg-amber-100'
+                            }
+                          >
+                            {pacient.boala_cronica}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="pr-(--card-spacing) text-right">
+                          <Button variant="link" className="h-auto p-0" onClick={() => navigare(`/pacient/${pacient.id}`)}>
+                            Vezi Fișa
+                          </Button>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                    {pacientiFiltrati.length === 0 && (<tr><td colSpan="4" className="text-center py-8 text-slate-400">Nu s-au găsit pacienți.</td></tr>)}
-                  </tbody>
-                </table>
-              </div>
-            </>
+                    {pacientiFiltrati.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={4} className="py-8 text-center text-slate-400">
+                          Nu s-au găsit pacienți.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
           )}
 
           {/* --- ZONA 2: FORMULAR ADĂUGARE PACIENT --- */}
