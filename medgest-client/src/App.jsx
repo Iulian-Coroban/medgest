@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 
@@ -13,6 +13,22 @@ const getAuthHeader = () => {
   const token = localStorage.getItem('token');
   return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 };
+
+// Interceptor global: la orice 401 (token lipsă/expirat/invalid), curățăm
+// token-ul și trimitem utilizatorul înapoi la login, în loc să lăsăm
+// componentele să reîncerce silențios cererea la fiecare re-render.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      if (window.location.pathname !== '/') {
+        window.location.href = '/';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 // ==========================================
 // 1. COMPONENTA PENTRU PAGINA DE LOGIN
@@ -194,21 +210,24 @@ function PaginaDashboard() {
   const [frecventa, setFrecventa] = useState('');
   const [dataSfarsit, setDataSfarsit] = useState('');
 
-  // Încărcăm automat pacienții
-  useEffect(() => {
-    if (sectiuneActiva === 'pacienti' || sectiuneActiva === 'remindere') {
-      incarcaPacienti();
-    }
-  }, [sectiuneActiva]);
-
-  const incarcaPacienti = async () => {
+  const incarcaPacienti = useCallback(async () => {
     try {
       const raspuns = await api.get('/pacienti/mei', getAuthHeader());
       setPacienti(raspuns.data);
     } catch (err) {
+      // 401 este deja tratat global de interceptorul Axios (curăță token-ul
+      // și redirecționează la login); aici doar semnalăm eroarea în consolă.
       console.error("Eroare la încărcarea pacienților:", err);
     }
-  };
+  }, []);
+
+  // Încărcăm automat pacienții doar când secțiunea activă chiar are nevoie de listă
+  useEffect(() => {
+    if (sectiuneActiva !== 'pacienti' && sectiuneActiva !== 'remindere') return;
+    (async () => {
+      await incarcaPacienti();
+    })();
+  }, [sectiuneActiva, incarcaPacienti]);
 
   const gestioneazaAdaugarePacient = async (e) => {
     e.preventDefault();
