@@ -9,8 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Users, UserPlus, Bell, ArrowLeft, Pill, Calendar, History, Phone, Mail } from 'lucide-react';
+import { Users, UserPlus, Bell, ArrowLeft, Pill, Calendar, History, Phone, Mail, User, Clock } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -582,136 +583,196 @@ const gestioneazaSalvareReminder = async (e) => {
 
           {/* --- ZONA 3: MODULUL DE REMINDERE --- */}
           {sectiuneActiva === 'remindere' && (
-            <div className="max-w-4xl mx-auto">
+            <div className="mx-auto max-w-4xl">
               {modReminder === 'meniu' && (
                 <>
-                  <div className="mb-8 text-center">
-                    <h3 className="text-2xl font-bold text-slate-800 mb-2">Remindere</h3>
+                  <div className="mb-8 flex flex-col items-center gap-2 text-center">
+                    <Bell className="size-6 text-primary" />
+                    <h3 className="text-2xl font-bold text-slate-800">Remindere</h3>
                     <p className="text-slate-500">Alegeți metoda de alocare a procedurilor</p>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <button onClick={() => setModReminder('individual')} className="bg-white p-8 rounded-xl border border-slate-200 text-left hover:border-blue-400 hover:shadow-md transition-all">
-                      <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center text-3xl mb-6">👤</div>
-                      <h4 className="text-xl font-bold text-slate-800 mb-2">Pacient Individual</h4>
-                      <p className="text-slate-500 text-sm">Programați un control, analize sau un tratament medicamentos zilnic pentru un pacient specific.</p>
-                    </button>
-                    <button onClick={() => setModReminder('bulk')} className="bg-white p-8 rounded-xl border border-slate-200 text-left hover:border-purple-400 hover:shadow-md transition-all">
-                      <div className="w-14 h-14 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center text-3xl mb-6">👥</div>
-                      <h4 className="text-xl font-bold text-slate-800 mb-2">Pacienți multipli dintr-o categorie</h4>
-                      <p className="text-slate-500 text-sm">Alocați proceduri simultan pacienților filtrând după vârstă, sex și afecțiune cronică.</p>
-                    </button>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <Card
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setModReminder('individual')}
+                      className="cursor-pointer border-slate-200 shadow-sm transition-shadow hover:shadow-md"
+                    >
+                      <CardContent>
+                        <div className="mb-6 flex size-14 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <User className="size-6" />
+                        </div>
+                        <h4 className="mb-2 text-xl font-bold text-slate-800">Pacient Individual</h4>
+                        <p className="text-sm text-slate-500">Programați un control, analize sau un tratament medicamentos zilnic pentru un pacient specific.</p>
+                      </CardContent>
+                    </Card>
+                    <Card
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setModReminder('bulk')}
+                      className="cursor-pointer border-slate-200 shadow-sm transition-shadow hover:shadow-md"
+                    >
+                      <CardContent>
+                        <div className="mb-6 flex size-14 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                          <Users className="size-6" />
+                        </div>
+                        <h4 className="mb-2 text-xl font-bold text-slate-800">Pacienți multipli dintr-o categorie</h4>
+                        <p className="text-sm text-slate-500">Alocați proceduri simultan pacienților filtrând după vârstă, sex și afecțiune cronică.</p>
+                      </CardContent>
+                    </Card>
                   </div>
                 </>
               )}
 
               {modReminder !== 'meniu' && (
-                <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                  <div className="flex justify-between items-center mb-6 border-b pb-4">
-                    <h3 className="text-xl font-bold text-slate-800">
+                <Card className="border-slate-200 shadow-sm">
+                  <CardHeader className="flex-row items-center justify-between space-y-0">
+                    <CardTitle className="text-lg font-semibold text-slate-900">
                       {modReminder === 'individual' ? 'Programare Procedură Individuală' : 'Alocare Proceduri în Masă (Filtre)'}
-                    </h3>
-                    <button onClick={() => setModReminder('meniu')} className="text-slate-500 hover:text-slate-800 font-medium">&larr; Înapoi</button>
-                  </div>
+                    </CardTitle>
+                    <Button variant="ghost" onClick={() => setModReminder('meniu')}>
+                      <ArrowLeft className="size-4" />
+                      Înapoi
+                    </Button>
+                  </CardHeader>
+                  <CardContent>
+                    <form className="space-y-6" onSubmit={gestioneazaSalvareReminder}>
 
-                  <form className="space-y-6" onSubmit={gestioneazaSalvareReminder}>
-                    
-                    {/* SCENARIUL INDIVIDUAL */}
-                    {modReminder === 'individual' && (
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Selectați Pacientul</label>
-                        <select required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none bg-white" value={idPacientSelectat} onChange={e => setIdPacientSelectat(e.target.value)}>
-                          <option value="">Alegeți un pacient...</option>
-                          {pacienti.map(p => (
-                            <option key={p.id} value={p.id}>{p.nume} {p.prenume} (Boală: {p.boala_cronica})</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    {/* SCENARIUL BULK (FILTRE) */}
-                    {modReminder === 'bulk' && (
-                      <div className="bg-slate-50 p-6 rounded-lg border border-slate-200 space-y-4">
-                        <h4 className="font-bold text-slate-700 mb-2 border-b pb-2">Criterii de Filtrare a Pacienților</h4>
-                        
-                        <div>
-                          <label className="block text-sm font-medium text-slate-700 mb-1">Boală Cronică</label>
-                          <select className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none bg-white" value={boalaSelectataBulk} onChange={e => setBoalaSelectataBulk(e.target.value)}>
-                            <option value="">Orice boală / Indiferent</option>
-                            <option value="Diabet">Diabet</option><option value="Cardiovasculara">Afecțiuni Cardiovasculare</option><option value="Respiratorie">Afecțiuni Respiratorii</option><option value="Autoimuna">Afecțiuni Autoimune</option>
-                          </select>
+                      {/* SCENARIUL INDIVIDUAL */}
+                      {modReminder === 'individual' && (
+                        <div className="space-y-1.5">
+                          <Label htmlFor="idPacientSelectat">Selectați Pacientul</Label>
+                          <Select required name="idPacientSelectat" value={idPacientSelectat} onValueChange={setIdPacientSelectat}>
+                            <SelectTrigger id="idPacientSelectat" className="w-full">
+                              <SelectValue placeholder="Alegeți un pacient..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {pacienti.map(p => (
+                                <SelectItem key={p.id} value={String(p.id)}>{p.nume} {p.prenume} (Boală: {p.boala_cronica})</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
+                      )}
 
-                        <div className="grid grid-cols-3 gap-4">
-                          <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">Sex</label>
-                            <select className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none bg-white" value={sexBulk} onChange={e => setSexBulk(e.target.value)}>
-                              <option value="">Orice sex</option><option value="Masculin">Masculin</option><option value="Feminin">Feminin</option>
-                            </select>
+                      {/* SCENARIUL BULK (FILTRE) */}
+                      {modReminder === 'bulk' && (
+                        <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-6">
+                          <h4 className="mb-2 border-b pb-2 font-bold text-slate-700">Criterii de Filtrare a Pacienților</h4>
+
+                          <div className="space-y-1.5">
+                            <Label htmlFor="boalaSelectataBulk">Boală Cronică</Label>
+                            <Select value={boalaSelectataBulk || 'orice'} onValueChange={(v) => setBoalaSelectataBulk(v === 'orice' ? '' : v)}>
+                              <SelectTrigger id="boalaSelectataBulk" className="w-full">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="orice">Orice boală / Indiferent</SelectItem>
+                                <SelectItem value="Diabet">Diabet</SelectItem>
+                                <SelectItem value="Cardiovasculara">Afecțiuni Cardiovasculare</SelectItem>
+                                <SelectItem value="Respiratorie">Afecțiuni Respiratorii</SelectItem>
+                                <SelectItem value="Autoimuna">Afecțiuni Autoimune</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
-                          <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">Vârstă Minimă</label>
-                            <input type="number" min="0" placeholder="Ex: 40" className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={varstaMinimaBulk} onChange={e => setVarstaMinimaBulk(e.target.value)} />
+
+                          <div className="grid grid-cols-3 gap-4">
+                            <div className="space-y-1.5">
+                              <Label htmlFor="sexBulk">Sex</Label>
+                              <Select value={sexBulk || 'orice'} onValueChange={(v) => setSexBulk(v === 'orice' ? '' : v)}>
+                                <SelectTrigger id="sexBulk" className="w-full">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="orice">Orice sex</SelectItem>
+                                  <SelectItem value="Masculin">Masculin</SelectItem>
+                                  <SelectItem value="Feminin">Feminin</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor="varstaMinimaBulk">Vârstă Minimă</Label>
+                              <Input id="varstaMinimaBulk" type="number" min="0" placeholder="Ex: 40" value={varstaMinimaBulk} onChange={e => setVarstaMinimaBulk(e.target.value)} />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor="varstaMaximaBulk">Vârstă Maximă</Label>
+                              <Input id="varstaMaximaBulk" type="number" min="0" placeholder="Ex: 65" value={varstaMaximaBulk} onChange={e => setVarstaMaximaBulk(e.target.value)} />
+                            </div>
                           </div>
-                          <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">Vârstă Maximă</label>
-                            <input type="number" min="0" placeholder="Ex: 65" className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={varstaMaximaBulk} onChange={e => setVarstaMaximaBulk(e.target.value)} />
+                        </div>
+                      )}
+
+                      <Separator />
+
+                      {/* COMUN: DATELE PROCEDURII */}
+                      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="tipProcedura">Tipul Procedurii</Label>
+                          <Select value={tipProcedura} onValueChange={setTipProcedura}>
+                            <SelectTrigger id="tipProcedura" className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="control">Control Medical</SelectItem>
+                              <SelectItem value="analiza">Set Analize Medicale</SelectItem>
+                              {modReminder === 'individual' && <SelectItem value="prescriptie">Tratament / Prescripție</SelectItem>}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="dataProgramare" className="flex items-center gap-1.5">
+                            <Clock className="size-3.5" />
+                            {tipProcedura === 'prescriptie' ? 'Data începerii tratamentului' : 'Data programată'}
+                          </Label>
+                          <Input id="dataProgramare" type="date" required value={dataProgramare} onChange={e => setDataProgramare(e.target.value)} />
+                        </div>
+                      </div>
+
+                      {tipProcedura !== 'prescriptie' && (
+                        <div className="space-y-1.5">
+                          <Label htmlFor="detaliiProcedura">
+                            {tipProcedura === 'control' ? 'Specialitatea Controlului' : 'Analize Necesare (ex: Glicemie)'}
+                          </Label>
+                          <Input id="detaliiProcedura" type="text" required value={detaliiProcedura} onChange={e => setDetaliiProcedura(e.target.value)} />
+                        </div>
+                      )}
+
+                      {tipProcedura === 'prescriptie' && (
+                        <div className="space-y-4 rounded-lg border border-primary/20 bg-primary/5 p-6">
+                          <h4 className="border-b border-primary/20 pb-2 font-bold text-slate-800">Detalii Tratament</h4>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="diagnosticAsociat">Diagnostic asociat</Label>
+                            <Input id="diagnosticAsociat" type="text" required value={detaliiProcedura} onChange={e => setDetaliiProcedura(e.target.value)} />
+                          </div>
+                          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div className="space-y-1.5">
+                              <Label htmlFor="numeMedicament">Nume Medicament</Label>
+                              <Input id="numeMedicament" type="text" required value={numeMedicament} onChange={e => setNumeMedicament(e.target.value)} />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor="doza">Doza</Label>
+                              <Input id="doza" type="text" required value={doza} onChange={e => setDoza(e.target.value)} />
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div className="space-y-1.5">
+                              <Label htmlFor="frecventa">Frecvența</Label>
+                              <Input id="frecventa" type="text" required value={frecventa} onChange={e => setFrecventa(e.target.value)} />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor="dataSfarsit">Data finalizării</Label>
+                              <Input id="dataSfarsit" type="date" required value={dataSfarsit} onChange={e => setDataSfarsit(e.target.value)} />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* COMUN: DATELE PROCEDURII */}
-                    <div className="grid grid-cols-2 gap-6">
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Tipul Procedurii</label>
-                        <select className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none bg-white" value={tipProcedura} onChange={e => setTipProcedura(e.target.value)}>
-                          <option value="control">Control Medical</option>
-                          <option value="analiza">Set Analize Medicale</option>
-                          {modReminder === 'individual' && <option value="prescriptie">Tratament / Prescripție</option>}
-                        </select>
+                      <div className="flex justify-end pt-4">
+                        <Button type="submit">Salvează și Activează Remindere</Button>
                       </div>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
-                          {tipProcedura === 'prescriptie' ? 'Data începerii tratamentului' : 'Data programată'}
-                        </label>
-                        <input type="date" required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={dataProgramare} onChange={e => setDataProgramare(e.target.value)} />
-                      </div>
-                    </div>
-
-                    {tipProcedura !== 'prescriptie' && (
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
-                          {tipProcedura === 'control' ? 'Specialitatea Controlului' : 'Analize Necesare (ex: Glicemie)'}
-                        </label>
-                        <input type="text" required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={detaliiProcedura} onChange={e => setDetaliiProcedura(e.target.value)} />
-                      </div>
-                    )}
-
-                    {tipProcedura === 'prescriptie' && (
-                      <div className="bg-blue-50 p-6 rounded-lg border border-blue-100 space-y-4">
-                        <h4 className="font-bold text-blue-800 border-b border-blue-200 pb-2">Detalii Tratament</h4>
-                        <div>
-                          <label className="block text-sm font-medium text-blue-800 mb-1">Diagnostic asociat</label>
-                          <input type="text" required className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none bg-white" value={detaliiProcedura} onChange={e => setDetaliiProcedura(e.target.value)} />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div><label className="block text-sm font-medium text-blue-800 mb-1">Nume Medicament</label><input type="text" required className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none bg-white" value={numeMedicament} onChange={e => setNumeMedicament(e.target.value)} /></div>
-                          <div><label className="block text-sm font-medium text-blue-800 mb-1">Doza</label><input type="text" required className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none bg-white" value={doza} onChange={e => setDoza(e.target.value)} /></div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div><label className="block text-sm font-medium text-blue-800 mb-1">Frecvența</label><input type="text" required className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none bg-white" value={frecventa} onChange={e => setFrecventa(e.target.value)} /></div>
-                          <div><label className="block text-sm font-medium text-blue-800 mb-1">Data finalizării</label><input type="date" required className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none bg-white" value={dataSfarsit} onChange={e => setDataSfarsit(e.target.value)} /></div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="pt-4 flex justify-end">
-                      <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-bold shadow-sm transition-colors">
-                        Salvează și Activează Remindere
-                      </button>
-                    </div>
-                  </form>
-                </div>
+                    </form>
+                  </CardContent>
+                </Card>
               )}
             </div>
           )}
