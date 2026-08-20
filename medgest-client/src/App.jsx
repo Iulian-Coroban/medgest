@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Users, UserPlus, Bell } from 'lucide-react';
+import { Users, UserPlus, Bell, ArrowLeft, Pill, Calendar, History, Phone, Mail } from 'lucide-react';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -719,74 +719,105 @@ function PaginaFisaPacient() {
     incarcaDateFisa();
   }, [id]);
 
-  if (!pacient) return <div className="h-screen flex items-center justify-center text-slate-500">Se încarcă fișa medicală...</div>;
+  if (!pacient) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-slate-50 text-slate-500">
+        Se încarcă fișa medicală...
+      </div>
+    );
+  }
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans">
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
-        <div className="h-16 flex items-center px-6 border-b border-slate-200"><h1 className="text-2xl font-bold text-blue-600">MedGest</h1></div>
-        <nav className="flex-1 p-4">
-          <button onClick={() => navigare('/dashboard')} className="w-full flex items-center space-x-3 px-4 py-3 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg font-medium"><span>&larr;</span><span>Înapoi la Listă</span></button>
-        </nav>
-      </aside>
+    <div className="flex h-screen flex-col bg-slate-50 font-sans">
+      <header className="flex items-center gap-4 border-b border-slate-200 bg-white px-6 py-4">
+        <Button variant="outline" onClick={() => navigare('/dashboard')}>
+          <ArrowLeft className="size-4" />
+          Înapoi la Listă
+        </Button>
+        <h2 className="text-xl font-semibold text-slate-800">
+          Fișă Medicală: {pacient.nume} {pacient.prenume}
+        </h2>
+      </header>
 
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center px-8">
-          <h2 className="text-xl font-semibold text-slate-800">Fișă Medicală: {pacient.nume} {pacient.prenume}</h2>
-        </header>
-
-        <div className="flex-1 overflow-y-auto p-8">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8 flex justify-between items-center">
+      <main className="flex-1 overflow-y-auto p-6">
+        <Card className="mb-6 border-slate-200 shadow-sm">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="text-2xl font-bold text-slate-800">{pacient.nume} {pacient.prenume}</h3>
-              <p className="text-slate-500 mt-1">Vârstă: {pacient.varsta} ani • Sex: {pacient.sex}</p>
+              <h3 className="text-2xl font-bold text-slate-900">{pacient.nume} {pacient.prenume}</h3>
+              <p className="mt-1 text-slate-500">Vârstă: {pacient.varsta} ani • Sex: {pacient.sex}</p>
             </div>
             <div className="text-right">
-              <span className="px-4 py-1.5 rounded-full text-sm font-semibold bg-amber-100 text-amber-700">Afecțiune: {pacient.boala_cronica}</span>
-              <p className="text-slate-500 mt-2 text-sm">📞 {pacient.numar_telefon} • ✉️ {pacient.email}</p>
+              <Badge
+                className={
+                  pacient.boala_cronica === 'Niciuna'
+                    ? 'bg-green-100 text-green-700 hover:bg-green-100'
+                    : 'bg-amber-100 text-amber-700 hover:bg-amber-100'
+                }
+              >
+                Afecțiune: {pacient.boala_cronica}
+              </Badge>
+              <p className="mt-2 flex items-center justify-end gap-3 text-sm text-slate-500">
+                <span className="flex items-center gap-1"><Phone className="size-3.5" />{pacient.numar_telefon}</span>
+                <span className="flex items-center gap-1"><Mail className="size-3.5" />{pacient.email}</span>
+              </p>
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-              <h4 className="text-lg font-bold text-blue-700 mb-4 flex items-center border-b pb-2"><span>💊</span> Tratament Curent</h4>
-              <div className="space-y-4">
-                {tratamentCurent.map(item => (
-                  <div key={item.id} className="p-4 bg-blue-50 border border-blue-100 rounded-lg">
-                    <p className="font-semibold text-slate-800">{item.nume_medicament} ({item.doza})</p>
-                    <p className="text-sm text-slate-500 mt-1">Frecvență: {item.frecventa}</p>
-                  </div>
-                ))}
-                {tratamentCurent.length === 0 && <p className="text-slate-400 text-sm">Niciun tratament prescris în prezent.</p>}
-              </div>
-            </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Card className="border-slate-200 shadow-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base text-primary">
+                <Pill className="size-4" />
+                Tratament Curent
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {tratamentCurent.map(item => (
+                <div key={item.id} className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                  <p className="font-semibold text-slate-800">{item.nume_medicament} ({item.doza})</p>
+                  <p className="mt-1 text-sm text-slate-500">Frecvență: {item.frecventa}</p>
+                </div>
+              ))}
+              {tratamentCurent.length === 0 && <p className="text-sm text-slate-400">Niciun tratament prescris în prezent.</p>}
+            </CardContent>
+          </Card>
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-              <h4 className="text-lg font-bold text-amber-600 mb-4 flex items-center border-b pb-2"><span>📅</span> Programări Viitoare</h4>
-              <div className="space-y-4">
-                {programariViitoare.map(item => (
-                  <div key={item.id} className="p-4 border border-slate-100 rounded-lg">
-                    <p className="font-semibold text-slate-800">{item.tip_procedura} ({item.specialitate || item.analize_necesare})</p>
-                    <p className="text-sm text-amber-600 font-medium mt-1">{item.data_programata}</p>
-                  </div>
-                ))}
-                {programariViitoare.length === 0 && <p className="text-slate-400 text-sm">Nicio programare viitoare.</p>}
-              </div>
-            </div>
+          <Card className="border-slate-200 shadow-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base text-amber-600">
+                <Calendar className="size-4" />
+                Programări Viitoare
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {programariViitoare.map(item => (
+                <div key={item.id} className="rounded-lg border border-slate-100 p-4">
+                  <p className="font-semibold text-slate-800">{item.tip_procedura} ({item.specialitate || item.analize_necesare})</p>
+                  <p className="mt-1 text-sm font-medium text-amber-600">{item.data_programata}</p>
+                </div>
+              ))}
+              {programariViitoare.length === 0 && <p className="text-sm text-slate-400">Nicio programare viitoare.</p>}
+            </CardContent>
+          </Card>
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-              <h4 className="text-lg font-bold text-slate-600 mb-4 flex items-center border-b pb-2"><span>⏳</span> Istoric Medical</h4>
-              <div className="space-y-4">
-                {istoricMedical.map(item => (
-                  <div key={item.id} className="p-4 bg-slate-50 border border-slate-100 rounded-lg opacity-80">
-                    <p className="font-semibold text-slate-700">{item.tip_procedura}</p>
-                    <p className="text-sm text-slate-500 mt-1">Data: {item.data_programata}</p>
-                  </div>
-                ))}
-                {istoricMedical.length === 0 && <p className="text-slate-400 text-sm">Nicio înregistrare în istoric.</p>}
-              </div>
-            </div>
-          </div>
+          <Card className="border-slate-200 shadow-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base text-slate-600">
+                <History className="size-4" />
+                Istoric Medical
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {istoricMedical.map(item => (
+                <div key={item.id} className="rounded-lg border border-slate-100 bg-slate-50 p-4 opacity-80">
+                  <p className="font-semibold text-slate-700">{item.tip_procedura}</p>
+                  <p className="mt-1 text-sm text-slate-500">Data: {item.data_programata}</p>
+                </div>
+              ))}
+              {istoricMedical.length === 0 && <p className="text-sm text-slate-400">Nicio înregistrare în istoric.</p>}
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
