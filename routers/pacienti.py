@@ -5,6 +5,7 @@ from datetime import date
 
 from core.database import engine
 from core.security import get_utilizator_curent
+from core.authorization import verifica_pacient_medic
 from models.utilizatori import Utilizator, ProfilPacient
 from schemas.utilizatori import PacientProfilResponse
 
@@ -18,16 +19,6 @@ router = APIRouter(prefix="/pacienti", tags=["Pacienți"])
 def get_session():
     with Session(engine) as session:
         yield session
-
-def verifica_pacient_medic(id_pacient: int, id_medic: int, db: Session):
-    """Funcție helper pentru a verifica dacă pacientul aparține medicului logat."""
-    pacient = db.exec(select(ProfilPacient).where(
-        (ProfilPacient.id == id_pacient) | (ProfilPacient.id_utilizator == id_pacient), 
-        ProfilPacient.id_medic_asociat == id_medic
-    )).first()
-    if not pacient:
-        raise HTTPException(status_code=404, detail="Pacientul nu a fost găsit în lista dumneavoastră.")
-    return pacient
 
 @router.get("/mei", response_model=List[PacientProfilResponse])
 def lista_pacientii_mei(
@@ -45,16 +36,13 @@ def lista_pacientii_mei(
 
 @router.get("/me/istoric")
 def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_logat: Utilizator = Depends(get_utilizator_curent)):
-    """Ruta specială pentru aplicația de mobil a pacientului - cu FIX pentru ID-uri duble."""
-    
-    # 1. Găsim și ID-ul de profil medical asociat acestui cont de login
-    profil = db.exec(select(ProfilPacient).where(ProfilPacient.id_utilizator == utilizator_logat.id)).first()
-    id_profil = profil.id if profil else -1
+    """Ruta specială pentru aplicația de mobil a pacientului."""
 
-    # 2. Căutăm procedurile FIE pe id-ul contului, FIE pe id-ul profilului
-    controale = db.exec(select(Control).where((Control.id_pacient == utilizator_logat.id) | (Control.id_pacient == id_profil))).all()
-    analize = db.exec(select(Analiza).where((Analiza.id_pacient == utilizator_logat.id) | (Analiza.id_pacient == id_profil))).all()
-    prescriptii = db.exec(select(Prescriptie).where((Prescriptie.id_pacient == utilizator_logat.id) | (Prescriptie.id_pacient == id_profil))).all()
+    # Control/Analiza/Prescriptie sunt legate mereu de contul de utilizator (id_pacient = Utilizator.id),
+    # nu de profilul medical, deci nu e nevoie (și e riscant) să căutăm și după ProfilPacient.id.
+    controale = db.exec(select(Control).where(Control.id_pacient == utilizator_logat.id)).all()
+    analize = db.exec(select(Analiza).where(Analiza.id_pacient == utilizator_logat.id)).all()
+    prescriptii = db.exec(select(Prescriptie).where(Prescriptie.id_pacient == utilizator_logat.id)).all()
     
     proceduri = []
     for c in controale:

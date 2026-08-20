@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from core.database import engine
 from core.security import get_utilizator_curent
+from core.authorization import verifica_pacient_medic
 from models.utilizatori import Utilizator, ProfilPacient
 from models.analize import Analiza
 from models.controale import Control
@@ -16,16 +17,6 @@ router = APIRouter(prefix="/medical", tags=["Proceduri Medicale"])
 def get_session():
     with Session(engine) as session:
         yield session
-
-def verifica_pacient_medic(id_pacient: int, id_medic: int, db: Session):
-    """Funcție helper inteligentă care acceptă atât ID-ul de profil, cât și ID-ul de utilizator."""
-    pacient = db.exec(select(ProfilPacient).where(
-        (ProfilPacient.id == id_pacient) | (ProfilPacient.id_utilizator == id_pacient), 
-        ProfilPacient.id_medic_asociat == id_medic
-    )).first()
-    if not pacient:
-        raise HTTPException(status_code=404, detail="Pacientul nu a fost găsit în lista dumneavoastră.")
-    return pacient
 
 @router.post("/pacienti/{id_pacient}/analize")
 def adauga_analiza(id_pacient: int, date_intrare: AnalizaCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(get_utilizator_curent)):
