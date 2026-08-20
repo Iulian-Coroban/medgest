@@ -3,8 +3,9 @@ import { Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
+// VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
 const api = axios.create({
-  baseURL: 'https://medgest-backend.onrender.com'
+  baseURL: import.meta.env.VITE_API_URL || 'https://medgest-backend.onrender.com'
 });
 
 // Funcție utilitară pentru a obține automat header-ul de autentificare
@@ -107,7 +108,13 @@ const gestioneazaInregistrarea = async (e) => {
       setMesajSucces('Contul a fost creat! Te redirecționăm...');
       setTimeout(() => navigare('/'), 2000);
     } catch (err) {
-      setEroare(err.response?.data?.detail || 'Eroare la înregistrare.');
+      const detaliuEroare = err.response?.data?.detail;
+      if (Array.isArray(detaliuEroare)) {
+        const eroriPydantic = detaliuEroare.map(e => `${e.loc[e.loc.length - 1]}: ${e.msg}`).join(' | ');
+        setEroare(eroriPydantic);
+      } else {
+        setEroare(detaliuEroare || 'Eroare la înregistrare.');
+      }
     }
   };
 
@@ -129,7 +136,7 @@ const gestioneazaInregistrarea = async (e) => {
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Telefon</label>
-            <input type="tel" className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={telefon} onChange={(e) => setTelefon(e.target.value)} />
+            <input type="tel" required minLength={10} maxLength={15} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value={telefon} onChange={(e) => setTelefon(e.target.value)} />
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Parolă</label>
