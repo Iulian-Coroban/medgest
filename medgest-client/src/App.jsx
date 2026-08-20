@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Users, UserPlus, Bell } from 'lucide-react';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -385,15 +386,29 @@ const gestioneazaSalvareReminder = async (e) => {
   return (
     <div className="flex h-screen bg-slate-50 font-sans">
       <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
-        <div className="h-16 flex items-center px-6 border-b border-slate-200"><h1 className="text-2xl font-bold text-blue-600">MedGest</h1></div>
-        <nav className="flex-1 p-4 space-y-2">
-          <button onClick={() => setSectiuneActiva('pacienti')} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg font-medium transition-colors ${sectiuneActiva === 'pacienti' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`}><span>👥</span><span>Pacienții Mei</span></button>
-          <button onClick={() => setSectiuneActiva('adauga_pacient')} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg font-medium transition-colors ${sectiuneActiva === 'adauga_pacient' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`}><span>➕</span><span>Adaugă Pacient</span></button>
-          <button onClick={() => {setSectiuneActiva('remindere'); setModReminder('meniu');}} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg font-medium transition-colors ${sectiuneActiva === 'remindere' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`}><span>🔔</span><span>Remindere</span></button>
+        <nav className="flex-1 space-y-1 p-4 pt-6">
+          <button
+            onClick={() => setSectiuneActiva('pacienti')}
+            className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${sectiuneActiva === 'pacienti' ? 'bg-primary/10 text-primary' : 'text-slate-600 hover:bg-slate-100'}`}
+          >
+            <Users className="size-4" />
+            <span>Pacienții Mei</span>
+          </button>
+          <button
+            onClick={() => setSectiuneActiva('adauga_pacient')}
+            className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${sectiuneActiva === 'adauga_pacient' ? 'bg-primary/10 text-primary' : 'text-slate-600 hover:bg-slate-100'}`}
+          >
+            <UserPlus className="size-4" />
+            <span>Adaugă Pacient</span>
+          </button>
+          <button
+            onClick={() => { setSectiuneActiva('remindere'); setModReminder('meniu'); }}
+            className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${sectiuneActiva === 'remindere' ? 'bg-primary/10 text-primary' : 'text-slate-600 hover:bg-slate-100'}`}
+          >
+            <Bell className="size-4" />
+            <span>Remindere</span>
+          </button>
         </nav>
-        <div className="p-4 border-t border-slate-200">
-          <button onClick={handleDeconectare} className="w-full flex items-center justify-center space-x-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg font-medium"><span>Deconectare</span></button>
-        </div>
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden">
