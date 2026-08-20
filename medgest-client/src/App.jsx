@@ -206,10 +206,7 @@ function PaginaDashboard() {
   const gestioneazaAdaugarePacient = async (e) => {
     e.preventDefault();
     try {
-      const profilMedic = await api.get('/utilizatori/me', getAuthHeader());
-      const idMedic = profilMedic.data.id; 
-
-      await api.post(`/auth/inregistrare/pacient?id_medic_asociat=${idMedic}`, {
+      await api.post('/auth/inregistrare/pacient', {
         email: emailPacient,
         nume,
         prenume,
