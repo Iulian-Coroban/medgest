@@ -425,7 +425,8 @@ const gestioneazaSalvareReminder = async (e) => {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="pl-(--card-spacing)">Pacient</TableHead>
-                      <TableHead>Vârstă / Sex</TableHead>
+                      <TableHead>Vârstă</TableHead>
+                      <TableHead>Sex</TableHead>
                       <TableHead>Boală Cronică</TableHead>
                       <TableHead className="pr-(--card-spacing) text-right">Acțiuni</TableHead>
                     </TableRow>
@@ -443,11 +444,9 @@ const gestioneazaSalvareReminder = async (e) => {
                             <span className="font-medium text-slate-900">{pacient.nume} {pacient.prenume}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-slate-600">
-                          <div className="flex items-center gap-2">
-                            <span>{pacient.varsta} ani</span>
-                            <Badge variant="outline">{pacient.sex}</Badge>
-                          </div>
+                        <TableCell className="text-slate-600">{pacient.varsta} ani</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{pacient.sex}</Badge>
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -469,7 +468,7 @@ const gestioneazaSalvareReminder = async (e) => {
                     ))}
                     {pacientiFiltrati.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={4} className="py-8 text-center text-slate-400">
+                        <TableCell colSpan={5} className="py-8 text-center text-slate-400">
                           Nu s-au găsit pacienți.
                         </TableCell>
                       </TableRow>
