@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -395,15 +396,25 @@ const gestioneazaSalvareReminder = async (e) => {
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8">
-          <h2 className="text-xl font-semibold text-slate-800">
-            {sectiuneActiva === 'pacienti' ? 'Gestiune Pacienți' : sectiuneActiva === 'remindere' ? 'Centru de Comandă: Remindere' : 'Adăugare Pacient Nou'}
-          </h2>
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+          <span className="text-xl font-bold text-primary">MedGest</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              <Avatar>
+                <AvatarFallback>DR</AvatarFallback>
+              </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem variant="destructive" onClick={handleDeconectare}>
+                Deconectare
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-8">
-          
+        <main className="flex-1 overflow-y-auto bg-slate-50 p-6">
+
           {/* --- ZONA 1: LISTĂ PACIENȚI --- */}
           {sectiuneActiva === 'pacienti' && (
             <Card className="border-slate-200 shadow-sm">
@@ -658,8 +669,8 @@ const gestioneazaSalvareReminder = async (e) => {
               )}
             </div>
           )}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
