@@ -4,7 +4,7 @@ from typing import List
 from datetime import date
 
 from core.database import engine
-from core.security import get_utilizator_curent
+from core.security import require_role
 from core.authorization import verifica_pacient_medic
 from models.utilizatori import Utilizator, ProfilPacient
 from schemas.utilizatori import PacientProfilResponse
@@ -23,7 +23,7 @@ def get_session():
 @router.get("/mei", response_model=List[PacientProfilResponse])
 def lista_pacientii_mei(
     db: Session = Depends(get_session),
-    medic_logat: Utilizator = Depends(get_utilizator_curent)
+    medic_logat: Utilizator = Depends(require_role("MEDIC"))
 ):
     """Returnează doar pacienții asociați medicului care face cererea."""
     pacienti = db.exec(
@@ -35,7 +35,7 @@ def lista_pacientii_mei(
 # --- RUTELE FIXE TREBUIE SĂ STEA SUS ---
 
 @router.get("/me/istoric")
-def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_logat: Utilizator = Depends(get_utilizator_curent)):
+def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_logat: Utilizator = Depends(require_role("PACIENT"))):
     """Ruta specială pentru aplicația de mobil a pacientului."""
 
     # Control/Analiza/Prescriptie sunt legate mereu de contul de utilizator (id_pacient = Utilizator.id),
@@ -76,7 +76,7 @@ def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_log
 # --- RUTELE DINAMICE (CU PARAMETRI) TREBUIE SĂ STEA JOS ---
 
 @router.get("/{id_pacient}")
-def get_detalii_pacient(id_pacient: int, db: Session = Depends(get_session), medic: Utilizator = Depends(get_utilizator_curent)):
+def get_detalii_pacient(id_pacient: int, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     """Returnează detaliile principale (antetul) pentru fișa pacientului."""
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     
@@ -95,7 +95,7 @@ def get_detalii_pacient(id_pacient: int, db: Session = Depends(get_session), med
     }
 
 @router.get("/{id_pacient}/istoric")
-def get_istoric_pacient(id_pacient: int, db: Session = Depends(get_session), medic: Utilizator = Depends(get_utilizator_curent)):
+def get_istoric_pacient(id_pacient: int, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     """Returnează procedurile împărțite în trecut, viitor și medicamente curente pentru panoul web."""
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from core.database import engine
-from core.security import get_utilizator_curent
+from core.security import require_role
 from core.authorization import verifica_pacient_medic
 from models.utilizatori import Utilizator, ProfilPacient
 from models.analize import Analiza
@@ -19,7 +19,7 @@ def get_session():
         yield session
 
 @router.post("/pacienti/{id_pacient}/analize")
-def adauga_analiza(id_pacient: int, date_intrare: AnalizaCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(get_utilizator_curent)):
+def adauga_analiza(id_pacient: int, date_intrare: AnalizaCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     # 1. Verificăm și obținem obiectul complet al pacientului
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     # 2. Salvăm folosind FK-ul corect către cont (id_utilizator)
@@ -29,7 +29,7 @@ def adauga_analiza(id_pacient: int, date_intrare: AnalizaCreate, db: Session = D
     return {"mesaj": "Analiza a fost programată cu succes!"}
 
 @router.post("/pacienti/{id_pacient}/controale")
-def adauga_control(id_pacient: int, date_intrare: ControlCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(get_utilizator_curent)):
+def adauga_control(id_pacient: int, date_intrare: ControlCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     control_nou = Control(id_medic=medic.id, id_pacient=pacient.id_utilizator, **date_intrare.model_dump())
     db.add(control_nou)
@@ -37,11 +37,15 @@ def adauga_control(id_pacient: int, date_intrare: ControlCreate, db: Session = D
     return {"mesaj": "Controlul a fost programat cu succes!"}
 
 @router.post("/pacienti/{id_pacient}/prescriptii")
-def adauga_prescriptie(id_pacient: int, date_intrare: PrescriptieCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(get_utilizator_curent)):
+def adauga_prescriptie(id_pacient: int, date_intrare: PrescriptieCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     
     # 1. Creăm antetul rețetei asociat contului de utilizator al pacientului
-    prescriptie_noua = Prescriptie(id_medic=medic.id, id_pacient=pacient.id_utilizator)
+    prescriptie_noua = Prescriptie(
+        id_medic=medic.id,
+        id_pacient=pacient.id_utilizator,
+        diagnostic=date_intrare.diagnostic,
+    )
     db.add(prescriptie_noua)
     db.commit()
     db.refresh(prescriptie_noua)
@@ -59,7 +63,7 @@ def adauga_controale_rutina_bulk(
     boala_vizata: BoalaCronicaEnum,
     date_intrare: ControlCreate,
     db: Session = Depends(get_session),
-    medic: Utilizator = Depends(get_utilizator_curent)
+    medic: Utilizator = Depends(require_role("MEDIC"))
 ):
     if date_intrare.tip_control != TipControlEnum.DE_RUTINA:
         raise HTTPException(
@@ -95,7 +99,7 @@ def adauga_analize_rutina_bulk(
     boala_vizata: BoalaCronicaEnum,
     date_intrare: AnalizaCreate,
     db: Session = Depends(get_session),
-    medic: Utilizator = Depends(get_utilizator_curent)
+    medic: Utilizator = Depends(require_role("MEDIC"))
 ):
     if date_intrare.tip_analiza != TipAnalizaEnum.DE_RUTINA:
         raise HTTPException(

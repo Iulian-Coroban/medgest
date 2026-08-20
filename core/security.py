@@ -47,3 +47,19 @@ def get_utilizator_curent(
         
     # Returnăm obiectul utilizatorului. Orice rută care folosește acest "paznic" va avea acces instant la datele lui!
     return utilizator
+
+
+# 3. Fabrică de dependențe pentru controlul accesului pe roluri (RBAC)
+def require_role(*roluri_permise: str):
+    """Întoarce o dependență FastAPI care respinge cu 403 orice utilizator
+    autentificat al cărui rol nu se regăsește în `roluri_permise`."""
+    def verifica_rolul(
+        utilizator: Utilizator = Depends(get_utilizator_curent),
+    ) -> Utilizator:
+        if utilizator.rol not in roluri_permise:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Nu aveți permisiunea necesară pentru această acțiune.",
+            )
+        return utilizator
+    return verifica_rolul

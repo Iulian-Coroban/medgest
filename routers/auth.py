@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from core.email import trimite_email_background
 
 from schemas.utilizatori import SchimbareParolaRequest
-from core.security import get_utilizator_curent
+from core.security import get_utilizator_curent, require_role
 
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -70,16 +70,9 @@ def inregistrare_pacient(
     date_intrare: PacientRegister,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_session),
-    medic_curent: Utilizator = Depends(get_utilizator_curent)
+    medic_curent: Utilizator = Depends(require_role("MEDIC"))
 ):
-    # Pasul 1: Ne asigurăm că doar un cont de tip MEDIC poate înregistra pacienți
-    if medic_curent.rol != "MEDIC":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Doar conturile de tip MEDIC pot înregistra pacienți."
-        )
-
-    # Pasul 2: Verificăm dacă email-ul pacientului este deja folosit
+    # Pasul 1: Verificăm dacă email-ul pacientului este deja folosit
     utilizator_existent = db.exec(select(Utilizator).where(Utilizator.email == date_intrare.email)).first()
     if utilizator_existent:
         raise HTTPException(
@@ -87,12 +80,12 @@ def inregistrare_pacient(
             detail="Acest email este deja alocat unui cont existent."
         )
 
-    # Pasul 3: Generăm parola temporară alfanumerică
+    # Pasul 2: Generăm parola temporară alfanumerică
     import secrets # Ne asigurăm că e importat
     parola_clara_temporara = secrets.token_urlsafe(6)
     parola_criptata = pwd_context.hash(parola_clara_temporara)
 
-    # Pasul 4: Creăm contul de login
+    # Pasul 3: Creăm contul de login
     cont_pacient = Utilizator(
         email=date_intrare.email,
         parola_hash=parola_criptata,
@@ -104,7 +97,7 @@ def inregistrare_pacient(
     db.commit()
     db.refresh(cont_pacient)
 
-    # Pasul 5: Creăm profilul medical
+    # Pasul 4: Creăm profilul medical
     profil_pacient = ProfilPacient(
         id_utilizator=cont_pacient.id,
         id_medic_asociat=medic_curent.id,
@@ -117,7 +110,7 @@ def inregistrare_pacient(
     db.add(profil_pacient)
     db.commit()
     
-    # Pasul 6: Șablonul de email HTML
+    # Pasul 5: Șablonul de email HTML
     continut_html = f"""
     <html>
         <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
@@ -140,7 +133,7 @@ def inregistrare_pacient(
     </html>
     """
 
-    # Pasul 7: Adăugăm task-ul în fundal
+    # Pasul 6: Adăugăm task-ul în fundal
     background_tasks.add_task(
         trimite_email_background,
         email_destinatari=date_intrare.email,

@@ -9,7 +9,10 @@ class Prescriptie(SQLModel, table=True):
     # Cine a dat reteta si pentru cine
     id_medic: int = Field(foreign_key="utilizator.id")
     id_pacient: int = Field(foreign_key="utilizator.id")
-    
+
+    # Diagnosticul pus de medic, asociat acestei retete
+    diagnostic: str
+
     # Data la care medicul a creat aceasta prescriptie in sistem
     data_emitere: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     
