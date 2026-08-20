@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Users, UserPlus, Bell, ArrowLeft, Pill, Calendar, History, Phone, Mail } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
 // VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
@@ -507,46 +508,76 @@ const gestioneazaSalvareReminder = async (e) => {
 
           {/* --- ZONA 2: FORMULAR ADĂUGARE PACIENT --- */}
           {sectiuneActiva === 'adauga_pacient' && (
-            <div className="max-w-3xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-800 mb-6">Informații Personale Pacient</h3>
-              <form className="space-y-6" onSubmit={gestioneazaAdaugarePacient}>
-                <div className="grid grid-cols-2 gap-6">
-                  <div><label className="block text-sm font-medium text-slate-700 mb-1">Nume</label><input type="text" required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={nume} onChange={(e) => setNume(e.target.value)} /></div>
-                  <div><label className="block text-sm font-medium text-slate-700 mb-1">Prenume</label><input type="text" required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={prenume} onChange={(e) => setPrenume(e.target.value)} /></div>
-                </div>
-                <div className="grid grid-cols-2 gap-6">
-                  <div><label className="block text-sm font-medium text-slate-700 mb-1">Adresă de Email</label><input type="email" required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={emailPacient} onChange={(e) => setEmailPacient(e.target.value)} /></div>
-                  <div><label className="block text-sm font-medium text-slate-700 mb-1">Telefon</label><input type="tel" required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={telefonPacient} onChange={(e) => setTelefonPacient(e.target.value)} /></div>
-                </div>
-                <div className="grid grid-cols-2 gap-6">
-                  <div><label className="block text-sm font-medium text-slate-700 mb-1">Vârstă (ani)</label><input type="number" required min="0" max="120" className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none" value={varsta} onChange={(e) => setVarsta(e.target.value)} /></div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Sex</label>
-                      <select required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none bg-white focus:ring-2 focus:ring-blue-500" value={sex} onChange={(e) => setSex(e.target.value)}>
-                      <option value="">Selectează...</option>
-                      <option value="Barbat">Masculin</option>
-                      <option value="Femeie">Feminin</option>
-                    </select>
+            <Card className="mx-auto max-w-3xl border-slate-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-slate-900">Informații Personale Pacient</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form className="space-y-6" onSubmit={gestioneazaAdaugarePacient}>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="nume">Nume</Label>
+                      <Input id="nume" type="text" required value={nume} onChange={(e) => setNume(e.target.value)} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="prenume">Prenume</Label>
+                      <Input id="prenume" type="text" required value={prenume} onChange={(e) => setPrenume(e.target.value)} />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Boală Cronică Principală</label>
-                <select required className="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none bg-white focus:ring-2 focus:ring-blue-500" value={boalaCronica} onChange={(e) => setBoalaCronica(e.target.value)}>
-                      <option value="Niciuna">Niciuna / Fără</option>
-                      <option value="Cardiovasculara">Cardiovasculară</option>
-                      <option value="Diabet">Diabet</option>
-                      <option value="Obezitate">Obezitate</option>
-                      <option value="Boli respiratorii cronice">Boli respiratorii cronice</option>
-                      <option value="Boli cronice ficat">Boli cronice ficat</option>
-                      <option value="Tulburari mintale cronice">Tulburări mintale cronice</option>
-                    </select>
-                </div>
-                <div className="pt-6 flex justify-end space-x-3 border-t">
-                  <button type="button" onClick={() => setSectiuneActiva('pacienti')} className="px-5 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg font-medium">Anulează</button>
-                  <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-semibold shadow-sm">Salvează Pacientul</button>
-                </div>
-              </form>
-            </div>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="emailPacient">Adresă de Email</Label>
+                      <Input id="emailPacient" type="email" required value={emailPacient} onChange={(e) => setEmailPacient(e.target.value)} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="telefonPacient">Telefon</Label>
+                      <Input id="telefonPacient" type="tel" required value={telefonPacient} onChange={(e) => setTelefonPacient(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="varsta">Vârstă (ani)</Label>
+                      <Input id="varsta" type="number" required min="0" max="120" value={varsta} onChange={(e) => setVarsta(e.target.value)} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="sex">Sex</Label>
+                      <Select required name="sex" value={sex} onValueChange={setSex}>
+                        <SelectTrigger id="sex" className="w-full">
+                          <SelectValue placeholder="Selectează..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Barbat">Masculin</SelectItem>
+                          <SelectItem value="Femeie">Feminin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="boalaCronica">Boală Cronică Principală</Label>
+                    <Select value={boalaCronica} onValueChange={setBoalaCronica}>
+                      <SelectTrigger id="boalaCronica" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Niciuna">Niciuna / Fără</SelectItem>
+                        <SelectItem value="Cardiovasculara">Cardiovasculară</SelectItem>
+                        <SelectItem value="Diabet">Diabet</SelectItem>
+                        <SelectItem value="Obezitate">Obezitate</SelectItem>
+                        <SelectItem value="Boli respiratorii cronice">Boli respiratorii cronice</SelectItem>
+                        <SelectItem value="Boli cronice ficat">Boli cronice ficat</SelectItem>
+                        <SelectItem value="Tulburari mintale cronice">Tulburări mintale cronice</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex justify-end gap-3 border-t border-slate-100 pt-6">
+                    <Button type="button" variant="outline" onClick={() => setSectiuneActiva('pacienti')}>
+                      Anulează
+                    </Button>
+                    <Button type="submit">Salvează Pacientul</Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
           )}
 
           {/* --- ZONA 3: MODULUL DE REMINDERE --- */}
