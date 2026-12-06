@@ -13,21 +13,15 @@ import { Users, UserPlus, Bell, ArrowLeft, Pill, Calendar, History, Phone, Mail,
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 
-// Instanță Axios configurată cu URL-ul de bază al serverului FastAPI
-// VITE_API_URL permite suprascrierea locală (vezi .env.example); implicit rămâne backend-ul live.
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'https://medgest-backend.onrender.com'
 });
 
-// Funcție utilitară pentru a obține automat header-ul de autentificare
 const getAuthHeader = () => {
   const token = localStorage.getItem('token');
   return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 };
 
-// Interceptor global: la orice 401 (token lipsă/expirat/invalid), curățăm
-// token-ul și trimitem utilizatorul înapoi la login, în loc să lăsăm
-// componentele să reîncerce silențios cererea la fiecare re-render.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -41,9 +35,6 @@ api.interceptors.response.use(
   }
 );
 
-// ==========================================
-// 1. COMPONENTA PENTRU PAGINA DE LOGIN
-// ==========================================
 function PaginaLogin() {
   const [email, setEmail] = useState('');
   const [parola, setParola] = useState('');
@@ -108,9 +99,6 @@ function PaginaLogin() {
   );
 }
 
-// ==========================================
-// 2. COMPONENTA PENTRU PAGINA DE ÎNREGISTRARE
-// ==========================================
 function PaginaInregistrare() {
   const [email, setEmail] = useState('');
   const [telefon, setTelefon] = useState('');
@@ -200,16 +188,12 @@ const gestioneazaInregistrarea = async (e) => {
   );
 }
 
-// ==========================================
-// 3. COMPONENTA PENTRU DASHBOARD (MEDIC)
-// ==========================================
 function PaginaDashboard() {
   const navigare = useNavigate();
   const [sectiuneActiva, setSectiuneActiva] = useState('pacienti'); 
   const [pacienti, setPacienti] = useState([]);
   const [filtruCautare, setFiltruCautare] = useState('');
 
-  // Stări pentru Formularul de Adăugare Pacient
   const [nume, setNume] = useState('');
   const [prenume, setPrenume] = useState('');
   const [emailPacient, setEmailPacient] = useState('');
@@ -218,7 +202,6 @@ function PaginaDashboard() {
   const [sex, setSex] = useState('');
   const [boalaCronica, setBoalaCronica] = useState('Niciuna');
 
-  // Stări pentru Modulul de Remindere
   const [modReminder, setModReminder] = useState('meniu');
   const [tipProcedura, setTipProcedura] = useState('control');
   
@@ -226,13 +209,11 @@ function PaginaDashboard() {
   const [dataProgramare, setDataProgramare] = useState('');
   const [detaliiProcedura, setDetaliiProcedura] = useState(''); 
 
-  // Stări pentru filtrele de Bulk (Grup)
   const [boalaSelectataBulk, setBoalaSelectataBulk] = useState('');
   const [sexBulk, setSexBulk] = useState('');
   const [varstaMinimaBulk, setVarstaMinimaBulk] = useState('');
   const [varstaMaximaBulk, setVarstaMaximaBulk] = useState('');
 
-  // Stări specifice pentru Prescripție/Medicament
   const [numeMedicament, setNumeMedicament] = useState('');
   const [doza, setDoza] = useState('');
   const [frecventa, setFrecventa] = useState('');
@@ -243,13 +224,10 @@ function PaginaDashboard() {
       const raspuns = await api.get('/pacienti/mei', getAuthHeader());
       setPacienti(raspuns.data);
     } catch (err) {
-      // 401 este deja tratat global de interceptorul Axios (curăță token-ul
-      // și redirecționează la login); aici doar semnalăm eroarea în consolă.
       console.error("Eroare la încărcarea pacienților:", err);
     }
   }, []);
 
-  // Încărcăm automat pacienții doar când secțiunea activă chiar are nevoie de listă
   useEffect(() => {
     if (sectiuneActiva !== 'pacienti' && sectiuneActiva !== 'remindere') return;
     (async () => {
@@ -289,7 +267,6 @@ function PaginaDashboard() {
 const gestioneazaSalvareReminder = async (e) => {
     e.preventDefault();
     try {
-      // SCENARIUL 1: INDIVIDUAL
       if (modReminder === 'individual') {
         if (!idPacientSelectat) return alert("Selectați un pacient!");
 
@@ -309,7 +286,6 @@ const gestioneazaSalvareReminder = async (e) => {
           }, getAuthHeader());
         }
         else if (tipProcedura === 'prescriptie') {
-          // Trimitem TOT pachetul dintr-un singur foc, fără variabila "raspunsPrescriptie"
           await api.post(`/medical/pacienti/${idPacientSelectat}/prescriptii`, {
             diagnostic: detaliiProcedura,
             medicamente: [
@@ -327,7 +303,6 @@ const gestioneazaSalvareReminder = async (e) => {
         alert("Procedura individuală a fost înregistrată!");
       } 
       
-      // SCENARIUL 2: BULK MULTI-FILTRU
       else if (modReminder === 'bulk') {
         if (!boalaSelectataBulk && !sexBulk && !varstaMinimaBulk && !varstaMaximaBulk) {
           return alert("Selectați cel puțin un criteriu de filtrare (Boală, Sex sau Vârstă)!");
@@ -360,7 +335,6 @@ const gestioneazaSalvareReminder = async (e) => {
         alert(`Procedurile de rutină au fost alocate cu succes pacienților care îndeplinesc criteriile!`);
       }
 
-      // Resetare universală formulare
       setModReminder('meniu');
       setIdPacientSelectat(''); setDataProgramare(''); setDetaliiProcedura('');
       setBoalaSelectataBulk(''); setSexBulk(''); setVarstaMinimaBulk(''); setVarstaMaximaBulk('');
@@ -432,7 +406,6 @@ const gestioneazaSalvareReminder = async (e) => {
 
         <main className="flex-1 overflow-y-auto bg-slate-50 p-6">
 
-          {/* --- ZONA 1: LISTĂ PACIENȚI --- */}
           {sectiuneActiva === 'pacienti' && (
             <Card className="border-slate-200 shadow-sm">
               <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
@@ -507,7 +480,6 @@ const gestioneazaSalvareReminder = async (e) => {
             </Card>
           )}
 
-          {/* --- ZONA 2: FORMULAR ADĂUGARE PACIENT --- */}
           {sectiuneActiva === 'adauga_pacient' && (
             <Card className="mx-auto max-w-3xl border-slate-200 shadow-sm">
               <CardHeader>
@@ -581,7 +553,6 @@ const gestioneazaSalvareReminder = async (e) => {
             </Card>
           )}
 
-          {/* --- ZONA 3: MODULUL DE REMINDERE --- */}
           {sectiuneActiva === 'remindere' && (
             <div className="mx-auto max-w-4xl">
               {modReminder === 'meniu' && (
@@ -638,7 +609,6 @@ const gestioneazaSalvareReminder = async (e) => {
                   <CardContent>
                     <form className="space-y-6" onSubmit={gestioneazaSalvareReminder}>
 
-                      {/* SCENARIUL INDIVIDUAL */}
                       {modReminder === 'individual' && (
                         <div className="space-y-1.5">
                           <Label htmlFor="idPacientSelectat">Selectați Pacientul</Label>
@@ -655,7 +625,6 @@ const gestioneazaSalvareReminder = async (e) => {
                         </div>
                       )}
 
-                      {/* SCENARIUL BULK (FILTRE) */}
                       {modReminder === 'bulk' && (
                         <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-6">
                           <h4 className="mb-2 border-b pb-2 font-bold text-slate-700">Criterii de Filtrare a Pacienților</h4>
@@ -704,7 +673,6 @@ const gestioneazaSalvareReminder = async (e) => {
 
                       <Separator />
 
-                      {/* COMUN: DATELE PROCEDURII */}
                       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div className="space-y-1.5">
                           <Label htmlFor="tipProcedura">Tipul Procedurii</Label>
@@ -782,9 +750,6 @@ const gestioneazaSalvareReminder = async (e) => {
   );
 }
 
-// ==========================================
-// 4. COMPONENTA PENTRU FIȘA PACIENTULUI
-// ==========================================
 function PaginaFisaPacient() {
   const { id } = useParams();
   const navigare = useNavigate();
@@ -916,9 +881,6 @@ function PaginaFisaPacient() {
   );
 }
 
-// ==========================================
-// 5. RUTAREA PRINCIPALĂ
-// ==========================================
 export default function App() {
   return (
     <Routes>
