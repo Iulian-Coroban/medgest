@@ -1,10 +1,10 @@
-import secrets # Librărie nativă Python pentru generat parole temporare sigure
+import secrets
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 from passlib.context import CryptContext
 
 from core.database import engine 
-from models.utilizatori import Utilizator, ProfilPacient # Am importat și ProfilPacient
+from models.utilizatori import Utilizator, ProfilPacient
 from schemas.utilizatori import MedicRegister, PacientRegister, UtilizatorResponse
 
 import jwt
@@ -13,10 +13,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 from core.config import settings
 from schemas.utilizatori import Token
 
-# Adaugă BackgroundTasks la importul din fastapi:
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks 
 
-# Importă funcția de email pe care proaspăt am scris-o:
 from core.email import trimite_email_background
 
 from schemas.utilizatori import SchimbareParolaRequest
@@ -31,9 +29,6 @@ def get_session():
     with Session(engine) as session:
         yield session
 
-# =================================================================
-# 1. ENDPOINT ÎNREGISTRARE MEDIC (Existent)
-# =================================================================
 @router.post("/inregistrare/medic", response_model=UtilizatorResponse, status_code=status.HTTP_201_CREATED)
 def inregistrare_medic(date_intrare: MedicRegister, db: Session = Depends(get_session)):
     utilizator_existent = db.exec(select(Utilizator).where(Utilizator.email == date_intrare.email)).first()
@@ -59,12 +54,6 @@ def inregistrare_medic(date_intrare: MedicRegister, db: Session = Depends(get_se
     return medic_nou
 
 
-# =================================================================
-# 2. ENDPOINT ÎNREGISTRARE PACIENT (Nou)
-# =================================================================
-# =================================================================
-# 2. ENDPOINT ÎNREGISTRARE PACIENT (Cu Email de Fundal)
-# =================================================================
 @router.post("/inregistrare/pacient", response_model=UtilizatorResponse, status_code=status.HTTP_201_CREATED)
 def inregistrare_pacient(
     date_intrare: PacientRegister,
@@ -72,7 +61,6 @@ def inregistrare_pacient(
     db: Session = Depends(get_session),
     medic_curent: Utilizator = Depends(require_role("MEDIC"))
 ):
-    # Pasul 1: Verificăm dacă email-ul pacientului este deja folosit
     utilizator_existent = db.exec(select(Utilizator).where(Utilizator.email == date_intrare.email)).first()
     if utilizator_existent:
         raise HTTPException(
@@ -80,12 +68,10 @@ def inregistrare_pacient(
             detail="Acest email este deja alocat unui cont existent."
         )
 
-    # Pasul 2: Generăm parola temporară alfanumerică
-    import secrets # Ne asigurăm că e importat
+    import secrets
     parola_clara_temporara = secrets.token_urlsafe(6)
     parola_criptata = pwd_context.hash(parola_clara_temporara)
 
-    # Pasul 3: Creăm contul de login
     cont_pacient = Utilizator(
         email=date_intrare.email,
         parola_hash=parola_criptata,
@@ -97,7 +83,6 @@ def inregistrare_pacient(
     db.commit()
     db.refresh(cont_pacient)
 
-    # Pasul 4: Creăm profilul medical
     profil_pacient = ProfilPacient(
         id_utilizator=cont_pacient.id,
         id_medic_asociat=medic_curent.id,
@@ -110,7 +95,6 @@ def inregistrare_pacient(
     db.add(profil_pacient)
     db.commit()
     
-    # Pasul 5: Șablonul de email HTML
     continut_html = f"""
     <html>
         <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
@@ -133,7 +117,6 @@ def inregistrare_pacient(
     </html>
     """
 
-    # Pasul 6: Adăugăm task-ul în fundal
     background_tasks.add_task(
         trimite_email_background,
         email_destinatari=date_intrare.email,
@@ -143,20 +126,13 @@ def inregistrare_pacient(
 
     return cont_pacient
 
-# =================================================================
-# 3. ENDPOINT LOGIN (Generare Token JWT)
-# =================================================================
 @router.post("/login", response_model=Token)
 def login(
     form_data: OAuth2PasswordRequestForm = Depends(), 
     db: Session = Depends(get_session)
 ):
-    # Pasul A: Căutăm utilizatorul în baza de date după email (username)
-    # FastAPI folosește standardul OAuth2, care numește câmpul "username", dar noi știm că acolo e email-ul
     utilizator = db.exec(select(Utilizator).where(Utilizator.email == form_data.username)).first()
     
-    # Pasul B: Verificăm dacă există și dacă parola corespunde
-    # Verificăm parola în clar trimisă de utilizator cu hash-ul salvat în baza de date
     if not utilizator or not pwd_context.verify(form_data.password, utilizator.parola_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -164,20 +140,17 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
         
-    # Pasul C: Construim conținutul Token-ului (payload)
     expira_la = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     
     date_token = {
-        "sub": utilizator.email, # sub = subject (standard JWT)
-        "id_utilizator": utilizator.id, # Salvăm ID-ul pentru a nu mai face interogări inutile mai târziu
-        "rol": utilizator.rol, # Salvăm rolul pentru a bloca accesul pacienților la funcțiile de medic
-        "exp": expira_la # exp = expiration time
+        "sub": utilizator.email,
+        "id_utilizator": utilizator.id,
+        "rol": utilizator.rol,
+        "exp": expira_la
     }
     
-    # Pasul D: Semnăm și generăm Token-ul efectiv folosind secretul din .env
     token_semnat = jwt.encode(date_token, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     
-    # Returnăm token-ul către frontend/Swagger
     return {"access_token": token_semnat, "token_type": "bearer"}
 
 
@@ -188,24 +161,20 @@ def schimba_parola(
     db: Session = Depends(get_session),
     utilizator_curent: Utilizator = Depends(get_utilizator_curent)
 ):
-    # 1. Verificăm dacă parola veche introdusă este corectă
     if not pwd_context.verify(date_parola.parola_veche, utilizator_curent.parola_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Parola veche este incorectă."
         )
         
-    # 2. Verificăm ca parola nouă să nu fie identică cu cea veche
     if date_parola.parola_veche == date_parola.parola_noua:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Parola nouă trebuie să fie diferită de cea veche."
         )
         
-    # 3. Hash-uim noua parolă și actualizăm baza de date
     utilizator_curent.parola_hash = pwd_context.hash(date_parola.parola_noua)
     
-    # 4. Cel mai important: Debifăm flag-ul de parolă temporară!
     utilizator_curent.parola_temporara = False
     
     db.add(utilizator_curent)

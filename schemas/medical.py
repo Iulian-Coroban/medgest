@@ -4,7 +4,6 @@ from datetime import date, time
 from models.analize import TipAnalizaEnum
 from models.controale import TipControlEnum
 
-# --- SCHEME PENTRU ANALIZE ---
 class AnalizaCreate(BaseModel):
     tip_analiza: TipAnalizaEnum
     denumire_gen: str
@@ -13,7 +12,6 @@ class AnalizaCreate(BaseModel):
     data_analiza: Optional[date] = None
     ora_analiza: Optional[time] = None
 
-# --- SCHEME PENTRU CONTROALE ---
 class ControlCreate(BaseModel):
     tip_control: TipControlEnum
     specialitate: str
@@ -23,7 +21,6 @@ class ControlCreate(BaseModel):
     data_control: Optional[date] = None
     ora_control: Optional[time] = None
 
-# --- SCHEME PENTRU PRESCRIPȚII ---
 class MedicamentCreate(BaseModel):
     nume_medicament: str
     doza: str
@@ -32,5 +29,5 @@ class MedicamentCreate(BaseModel):
     data_sfarsit: date
 
 class PrescriptieCreate(BaseModel):
-    diagnostic: str  # <-- Adaugă această linie
+    diagnostic: str
     medicamente: List[MedicamentCreate]

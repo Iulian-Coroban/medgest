@@ -9,7 +9,6 @@ from core.authorization import verifica_pacient_medic
 from models.utilizatori import Utilizator, ProfilPacient
 from schemas.utilizatori import PacientProfilResponse
 
-# Importăm modelele medicale pentru a putea extrage istoricul
 from models.analize import Analiza
 from models.controale import Control
 from models.prescriptii import Prescriptie, MedicamentPrescriptie
@@ -25,21 +24,16 @@ def lista_pacientii_mei(
     db: Session = Depends(get_session),
     medic_logat: Utilizator = Depends(require_role("MEDIC"))
 ):
-    """Returnează doar pacienții asociați medicului care face cererea."""
     pacienti = db.exec(
         select(ProfilPacient).where(ProfilPacient.id_medic_asociat == medic_logat.id)
     ).all()
     
     return pacienti
 
-# --- RUTELE FIXE TREBUIE SĂ STEA SUS ---
 
 @router.get("/me/istoric")
 def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_logat: Utilizator = Depends(require_role("PACIENT"))):
-    """Ruta specială pentru aplicația de mobil a pacientului."""
 
-    # Control/Analiza/Prescriptie sunt legate mereu de contul de utilizator (id_pacient = Utilizator.id),
-    # nu de profilul medical, deci nu e nevoie (și e riscant) să căutăm și după ProfilPacient.id.
     controale = db.exec(select(Control).where(Control.id_pacient == utilizator_logat.id)).all()
     analize = db.exec(select(Analiza).where(Analiza.id_pacient == utilizator_logat.id)).all()
     prescriptii = db.exec(select(Prescriptie).where(Prescriptie.id_pacient == utilizator_logat.id)).all()
@@ -73,14 +67,11 @@ def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_log
         "medicamente": tratament_curent
     }
 
-# --- RUTELE DINAMICE (CU PARAMETRI) TREBUIE SĂ STEA JOS ---
 
 @router.get("/{id_pacient}")
 def get_detalii_pacient(id_pacient: int, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
-    """Returnează detaliile principale (antetul) pentru fișa pacientului."""
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     
-    # Căutăm datele de bază ale contului din tabelul Utilizator
     date_cont = db.exec(select(Utilizator).where(Utilizator.id == pacient.id_utilizator)).first()
     
     return {
@@ -96,7 +87,6 @@ def get_detalii_pacient(id_pacient: int, db: Session = Depends(get_session), med
 
 @router.get("/{id_pacient}/istoric")
 def get_istoric_pacient(id_pacient: int, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
-    """Returnează procedurile împărțite în trecut, viitor și medicamente curente pentru panoul web."""
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     
     controale = db.exec(select(Control).where(Control.id_pacient == pacient.id_utilizator)).all()

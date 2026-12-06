@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from core.database import creeaza_tabelele
-import models  # CRITIC: Importăm folderul de modele pentru a înregistra tabelele în metadata
+import models
 from routers import auth
 from routers import utilizatori
 from routers import pacienti
@@ -13,24 +13,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Tot ce scriem ÎNAINTE de 'yield' rulează FIX când pornește serverul
     print("Se inițializează baza de date...")
     creeaza_tabelele()
     print("Tabelele au fost verificate/create cu succes!")
     
-    # 1. PORNIM MOTORUL DE REMINDERE AICI
     print("Se pornește motorul de remindere...")
     task_remindere = asyncio.create_task(ruleaza_motor_remindere())
     
     yield
     
-    # Tot ce scriem DUPĂ 'yield' rulează când se oprește serverul
     print("Se oprește serverul...")
     
-    # 2. OPRIM MOTORUL CURAT LA ÎNCHIDERE
     task_remindere.cancel()
 
-# Pasăm lifespan-ul către aplicația FastAPI
 app = FastAPI(
     title="Sistem Management Medical",
     version="1.0.0",
@@ -39,19 +34,19 @@ app = FastAPI(
 
 
 origins = [
-    "http://localhost:5173", # Pentru când testezi pe laptop
+    "http://localhost:5173",
     "http://localhost:3000",
-    "https://medgest-medic.vercel.app", # Noul tău site de pe Vercel
-    "*" # (Opțional) Permite orice conexiune - util pentru aplicația de mobil
+    "https://medgest-medic.vercel.app",
+    "*"
 ]
 
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins, # Permitem doar site-ului nostru de React
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"], # Permitem toate metodele (GET, POST, PUT etc.)
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 

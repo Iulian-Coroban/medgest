@@ -20,9 +20,7 @@ def get_session():
 
 @router.post("/pacienti/{id_pacient}/analize")
 def adauga_analiza(id_pacient: int, date_intrare: AnalizaCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
-    # 1. Verificăm și obținem obiectul complet al pacientului
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
-    # 2. Salvăm folosind FK-ul corect către cont (id_utilizator)
     analiza_noua = Analiza(id_medic=medic.id, id_pacient=pacient.id_utilizator, **date_intrare.model_dump())
     db.add(analiza_noua)
     db.commit()
@@ -40,17 +38,11 @@ def adauga_control(id_pacient: int, date_intrare: ControlCreate, db: Session = D
 def adauga_prescriptie(id_pacient: int, date_intrare: PrescriptieCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     
-    # 1. Creăm antetul rețetei asociat contului de utilizator al pacientului
-    prescriptie_noua = Prescriptie(
-        id_medic=medic.id,
-        id_pacient=pacient.id_utilizator,
-        diagnostic=date_intrare.diagnostic,
-    )
+    prescriptie_noua = Prescriptie(id_medic=medic.id, id_pacient=pacient.id_utilizator)
     db.add(prescriptie_noua)
     db.commit()
     db.refresh(prescriptie_noua)
     
-    # 2. Adăugăm toate pastilele (liniile) asociate acestei rețete
     for med in date_intrare.medicamente:
         medicament_nou = MedicamentPrescriptie(id_prescriptie=prescriptie_noua.id, **med.model_dump())
         db.add(medicament_nou)

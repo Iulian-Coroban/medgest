@@ -6,7 +6,6 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     
-    # Configurări noi pentru serverul de Email
     SMTP_SERVER: str
     SMTP_PORT: int
     SMTP_USERNAME: str
