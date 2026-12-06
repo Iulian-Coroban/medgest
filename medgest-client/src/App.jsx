@@ -834,6 +834,7 @@ function PaginaFisaPacient() {
                 <div key={item.id} className="rounded-lg border border-primary/20 bg-primary/5 p-4">
                   <p className="font-semibold text-slate-800">{item.nume_medicament} ({item.doza})</p>
                   <p className="mt-1 text-sm text-slate-500">Frecvență: {item.frecventa}</p>
+                  {item.diagnostic && <p className="mt-1 text-xs text-slate-400">Diagnostic: {item.diagnostic}</p>}
                 </div>
               ))}
               {tratamentCurent.length === 0 && <p className="text-sm text-slate-400">Niciun tratament prescris în prezent.</p>}

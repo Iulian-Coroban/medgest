@@ -38,7 +38,7 @@ def adauga_control(id_pacient: int, date_intrare: ControlCreate, db: Session = D
 def adauga_prescriptie(id_pacient: int, date_intrare: PrescriptieCreate, db: Session = Depends(get_session), medic: Utilizator = Depends(require_role("MEDIC"))):
     pacient = verifica_pacient_medic(id_pacient, medic.id, db)
     
-    prescriptie_noua = Prescriptie(id_medic=medic.id, id_pacient=pacient.id_utilizator)
+    prescriptie_noua = Prescriptie(id_medic=medic.id, id_pacient=pacient.id_utilizator, diagnostic=date_intrare.diagnostic)
     db.add(prescriptie_noua)
     db.commit()
     db.refresh(prescriptie_noua)

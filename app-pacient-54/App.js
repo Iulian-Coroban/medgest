@@ -63,6 +63,7 @@ function EcranAcasa() {
             <Text style={styles.cardTitle}>{item.nume_medicament}</Text>
             <Text style={styles.cardText}>Doza: {item.doza}</Text>
             <Text style={styles.cardText}>Frecvența: {item.frecventa}</Text>
+            {item.diagnostic ? <Text style={styles.cardText}>Diagnostic: {item.diagnostic}</Text> : null}
           </View>
         ))
       )}
