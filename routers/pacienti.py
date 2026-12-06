@@ -40,26 +40,26 @@ def get_istoric_pacient_mobil(db: Session = Depends(get_session), utilizator_log
     
     proceduri = []
     for c in controale:
-        proceduri.append({"id": f"c_{c.id}", "tip_procedura": "Control Medical", "detalii": c.specialitate, "data_programata": str(c.data_control)})
+        proceduri.append(({"id": f"c_{c.id}", "tip_procedura": "Control Medical", "detalii": c.specialitate}, c.data_control))
     for a in analize:
-        proceduri.append({"id": f"a_{a.id}", "tip_procedura": "Analize Medicale", "detalii": a.analize_necesare, "data_programata": str(a.data_analiza)})
+        proceduri.append(({"id": f"a_{a.id}", "tip_procedura": "Analize Medicale", "detalii": a.analize_necesare}, a.data_analiza))
 
     azi = date.today()
     istoric_trecut = []
     programari_viitoare = []
-    
-    for p in proceduri:
-        data_proc = date.fromisoformat(p["data_programata"])
-        if data_proc >= azi:
+
+    for p, data_proc in proceduri:
+        p["data_programata"] = str(data_proc) if data_proc else None
+        if data_proc is None or data_proc >= azi:
             programari_viitoare.append(p)
         else:
             istoric_trecut.append(p)
-            
+
     tratament_curent = []
     for presc in prescriptii:
         medicamente = db.exec(select(MedicamentPrescriptie).where(MedicamentPrescriptie.id_prescriptie == presc.id)).all()
         for med in medicamente:
-            tratament_curent.append({"id": med.id, "nume_medicament": med.nume_medicament, "doza": med.doza, "frecventa": med.frecventa})
+            tratament_curent.append({"id": med.id, "nume_medicament": med.nume_medicament, "doza": med.doza, "frecventa": med.frecventa, "diagnostic": presc.diagnostic})
             
     return {
         "trecut": istoric_trecut,
@@ -94,28 +94,26 @@ def get_istoric_pacient(id_pacient: int, db: Session = Depends(get_session), med
     
     proceduri = []
     for c in controale:
-        proceduri.append({
+        proceduri.append(({
             "id": f"c_{c.id}",
             "tip_procedura": "Control Medical",
             "specialitate": c.specialitate,
-            "data_programata": str(c.data_control)
-        })
-        
+        }, c.data_control))
+
     for a in analize:
-        proceduri.append({
+        proceduri.append(({
             "id": f"a_{a.id}",
             "tip_procedura": "Analize Medicale",
             "analize_necesare": a.analize_necesare,
-            "data_programata": str(a.data_analiza)
-        })
+        }, a.data_analiza))
 
     azi = date.today()
     istoric_trecut = []
     programari_viitoare = []
-    
-    for p in proceduri:
-        data_proc = date.fromisoformat(p["data_programata"])
-        if data_proc >= azi:
+
+    for p, data_proc in proceduri:
+        p["data_programata"] = str(data_proc) if data_proc else None
+        if data_proc is None or data_proc >= azi:
             programari_viitoare.append(p)
         else:
             istoric_trecut.append(p)
@@ -130,7 +128,8 @@ def get_istoric_pacient(id_pacient: int, db: Session = Depends(get_session), med
                 "id": med.id,
                 "nume_medicament": med.nume_medicament,
                 "doza": med.doza,
-                "frecventa": med.frecventa
+                "frecventa": med.frecventa,
+                "diagnostic": presc.diagnostic
             })
             
     return {
